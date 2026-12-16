@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico de instalación</title>
+<link rel="manifest" href="manifest.json">
+<style>body{font:16px/1.45 system-ui,sans-serif;background:#25272b;color:#f5f6f8;margin:0;padding:16px}h1{font-size:20px}
+.r{padding:10px 12px;border-radius:12px;margin:8px 0;background:#2f3237;word-break:break-word}.ok{border-left:5px solid #5eead4}.no{border-left:5px solid #f87171}.w{border-left:5px solid #fcd34d}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:14px;width:100%;background:#5eead4;color:#0a2b27;margin-top:10px}small{color:#bcc2cc}</style></head>
+<body><h1>🔧 Diagnóstico de instalación</h1><small>Tómale una captura a esta pantalla y envíamela.</small><div id="o"></div><button id="ib" style="display:none">📲 Instalar ahora</button>
+<script>
+const o=document.getElementById("o");let dp=null;
+const add=(c,t)=>{const d=document.createElement("div");d.className="r "+c;d.textContent=t;o.appendChild(d)};
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;add("ok","✅ Chrome considera la app INSTALABLE (beforeinstallprompt recibido).");const b=document.getElementById("ib");b.style.display="block";b.onclick=async()=>{dp.prompt();const r=await dp.userChoice;add("w","Resultado de la instalación: "+r.outcome)}});
+addEventListener("appinstalled",()=>add("ok","✅ App instalada."));
+(async()=>{
+  add(isSecureContext?"ok":"no",(isSecureContext?"✅":"❌")+" Conexión segura (https): "+isSecureContext);
+  add(matchMedia("(display-mode: standalone)").matches?"ok":"w","Modo de visualización: "+(matchMedia("(display-mode: standalone)").matches?"app instalada (standalone)":"navegador"));
+  add("w","Navegador: "+navigator.userAgent);
+  try{
+    const l=document.querySelector('link[rel=manifest]');const r=await fetch(l.href,{cache:"no-store"});
+    const ct=r.headers.get("content-type")||"?";const t=await r.text();
+    if(!r.ok){add("no","❌ manifest.json: HTTP "+r.status+" (no se encuentra). Falta subir este archivo.")}
+    else{let m;try{m=JSON.parse(t);add("ok","✅ manifest.json carga (HTTP "+r.status+", "+ct+") y es JSON válido.");
+      add(m.name&&m.start_url&&m.display?"ok":"no",(m.name&&m.start_url&&m.display?"✅":"❌")+" name / start_url / display: "+m.name+" / "+m.start_url+" / "+m.display);
+      for(const ic of (m.icons||[])){try{const u=new URL(ic.src,l.href);const ir=await fetch(u,{cache:"no-store"});add(ir.ok?"ok":"no",(ir.ok?"✅":"❌")+" ícono "+ic.sizes+" ("+ic.purpose+"): HTTP "+ir.status)}catch(e){add("no","❌ ícono "+ic.src+": error")}}
+    }catch(e){add("no","❌ manifest.json no es JSON válido (probablemente Netlify devolvió una página HTML). Inicio: "+t.slice(0,80))}}
+  }catch(e){add("no","❌ No se pudo leer manifest.json: "+e.message)}
+  if(!("serviceWorker" in navigator))add("no","❌ Este navegador no admite service workers.");
+  else try{const g=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;add("ok","✅ Service worker registrado. Alcance: "+g.scope)}catch(e){add("no","❌ Service worker NO se pudo registrar: "+e.message)}
+  setTimeout(()=>{if(!dp)add("w","⏳ Chrome no ha dicho que la app sea instalable. Si arriba todo está en verde, el bloqueo viene del teléfono o de Chrome (por ejemplo, Chrome sin acceso a Google Play, perfil de trabajo o modo ahorro de datos). Prueba 'Crear acceso directo' o instalar desde Samsung Internet.")},4000);
+})();
+</script></body></html>

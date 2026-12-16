@@ -1,0 +1,16 @@
+MÍNIMA DOSIS – instalar como app en el celular
+
+1) Sube el CONTENIDO de esta carpeta (los archivos, no la carpeta) a un hosting estático gratuito
+   con https: GitHub Pages, Netlify, Cloudflare Pages o Vercel. Funciona en la raíz o en una subcarpeta.
+2) Abre la dirección que te entregue en el celular.
+3) iPhone (Safari): botón Compartir > "Agregar a pantalla de inicio".
+   Android (Chrome): menú ⋮ > "Instalar aplicación" / "Agregar a la pantalla principal".
+4) Al pulsar el ícono se abre como una app, a pantalla completa y también sin internet.
+
+Notas:
+- Tus datos (sesiones, medidas y fotos) se guardan en el dispositivo. Los de la versión que
+  usabas dentro de Claude no se pasan automáticamente a esta versión.
+- Para recibir mejoras, vuelve a subir la carpeta actualizada a la misma dirección.
+
+Diagnóstico: abre  tu-dirección/diag.html  en el celular. Muestra en pantalla qué ve Chrome
+(manifiesto, íconos, service worker) y, si la app es instalable, un botón "Instalar ahora".
